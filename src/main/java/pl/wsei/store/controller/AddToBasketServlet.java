@@ -15,12 +15,31 @@ public class AddToBasketServlet extends HttpServlet {
     private final BasketService basketService = new BasketService();
 
     @Override
-    public void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+    public void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
         String item = request.getParameter("item");
+        int quantity;
 
         try {
-            basketService.buyItem(item);
+            quantity = Integer.parseInt(request.getParameter("quantity"));
+        } catch (NumberFormatException e) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST,
+                    "Nieprawidlowa ilosc produktu");
+            return;
+        }
+
+        if (quantity < 1) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST,
+                    "Ilosc musi byc wieksza od zera");
+            return;
+        }
+
+        try {
+            basketService.buyItem(item, quantity);
+
             response.sendRedirect(request.getContextPath() + "/basket-servlet");
+
         } catch (Exception e) {
             throw new ServletException("Error processing request", e);
         }

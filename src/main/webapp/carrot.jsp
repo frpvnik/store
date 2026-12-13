@@ -9,6 +9,10 @@
 
 <form action="${pageContext.request.contextPath}/add-to-basket" method="post">
     <input type="hidden" name="item" value="marchewka">
+    <label for="quantity">Ilość:</label>
+    <input type="number" id="quantity" name="quantity" min="1" value="1" required>
+    <br><br>
+
     <input type="submit" value="Kup marchewke">
 </form>
 

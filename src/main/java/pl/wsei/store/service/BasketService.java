@@ -11,18 +11,24 @@ public class BasketService {
 
     private static EntityManagerFactory emf = Persistence.createEntityManagerFactory("pu");
 
-    public void buyItem(String item) {
+    public void buyItem(String item, int quantity) {
         EntityManager em = emf.createEntityManager();
+
         try {
             em.getTransaction().begin();
 
             Basket basket = new Basket();
             basket.setItem(item);
+            basket.setQuantity(quantity);
+
             em.persist(basket);
 
             em.getTransaction().commit();
+
         } catch (Exception e) {
-            em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
             throw e;
         } finally {
             em.close();
