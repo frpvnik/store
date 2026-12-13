@@ -17,11 +17,21 @@ public class BasketService {
         try {
             em.getTransaction().begin();
 
-            Basket basket = new Basket();
-            basket.setItem(item);
-            basket.setQuantity(quantity);
+            List<Basket> items = em.createQuery(
+                            "SELECT b FROM Basket b WHERE b.item = :item", Basket.class)
+                    .setParameter("item", item)
+                    .getResultList();
 
-            em.persist(basket);
+            if (!items.isEmpty()) {
+                Basket basket = items.get(0);
+                basket.setQuantity(basket.getQuantity() + quantity);
+            } else {
+                Basket basket = new Basket();
+                basket.setItem(item);
+                basket.setQuantity(quantity);
+
+                em.persist(basket);
+            }
 
             em.getTransaction().commit();
 
