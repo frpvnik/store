@@ -45,6 +45,41 @@ public class BasketService {
         }
     }
 
+    public void sellItem(String item, int quantity) {
+        EntityManager em = emf.createEntityManager();
+
+        try {
+            em.getTransaction().begin();
+
+            List<Basket> items = em.createQuery(
+                            "SELECT b FROM Basket b WHERE b.item = :item", Basket.class)
+                    .setParameter("item", item)
+                    .getResultList();
+
+            if (!items.isEmpty()) {
+                Basket basket = items.get(0);
+
+                int newQuantity = basket.getQuantity() - quantity;
+
+                if (newQuantity > 0) {
+                    basket.setQuantity(newQuantity);
+                } else {
+                    em.remove(basket);
+                }
+            }
+
+            em.getTransaction().commit();
+
+        } catch (Exception e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
+
     public List<Basket> getAllItems() {
         EntityManager em = emf.createEntityManager();
         List<Basket> items;
